@@ -150,8 +150,9 @@ test("Windows nworks.cmd (한글·공백 경로)", { skip: process.platform !== 
         fs.writeFileSync(path.join(root, "node_modules", "nworks", "package.json"), '{"type":"module"}');
       }
       fs.writeFileSync(js, FAKE);
-      // 진입점이 있는 경우엔 .cmd 가 쓰이면 안 되므로 일부러 실패하는 .cmd 를 둔다
-      fs.writeFileSync(path.join(bin, "nworks.cmd"), withEntry ? "@exit /b 9\r\n" : `@"${process.execPath}" "${js}" %*\r\n`);
+      // 진입점이 있는 경우엔 .cmd 가 쓰이면 안 되므로 일부러 실패하는 .cmd 를 둔다.
+      // 없는 경우는 npm 처럼 %~dp0 상대경로로(cmd 는 .cmd 파일을 OEM 코드페이지로 읽어 한글 리터럴이 깨진다).
+      fs.writeFileSync(path.join(bin, "nworks.cmd"), withEntry ? "@exit /b 9\r\n" : `@"${process.execPath}" "%~dp0..\\..\\fake.mjs" %*\r\n`);
       const s = session({ NWORKS_BIN: "", PATH: `${bin};${process.env.PATH}`, FAKE_LOG: log });
       try {
         await s.call("initialize", { protocolVersion: "2025-06-18" });
