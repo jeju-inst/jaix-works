@@ -1,0 +1,25 @@
+name: test
+
+# mcp/server.mjs (읽기 전용 MCP) 를 가짜 nworks 로 시험한다. Windows 는 nworks.cmd·한글 경로 경우까지.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ["18", "22"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test tests/mcp.test.mjs
